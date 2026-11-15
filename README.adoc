@@ -22,7 +22,18 @@ ifndef::env-github[]
 A native D editor for semantic SVG tokens, presets, and explicit bindings.
 endif::[]
 
-:toc:
+++++
+<details>
+<summary>Table of Contents</summary>
+++++
+toc::[]
+++++
+</details>
+++++
+
+:toc: macro
+:toc-title:
+:toclevels: 2
 :sectanchors:
 
 == About
