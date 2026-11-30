@@ -1,0 +1,22 @@
+installer {
+    name "themed-svg-studio"
+    version "0.1.0"
+    id "org.devcentr.themed-svg-studio"
+    publisher "DevCentr"
+    description "Themed SVG Studio GUI and CLI"
+    plugin "portable-zip"
+    exe "themed-svg-studio-cli.exe"
+    add-to-path true
+    path-mode "shim"
+    shims {
+        shim "themed-svg-studio-cli" target="themed-svg-studio-cli.exe"
+    }
+    files {
+        file "themed-svg-studio.exe"
+        file "themed-svg-studio-cli.exe"
+        file "README.adoc"
+        file "CHANGELOG.adoc"
+        file "LICENSE"
+        file "VERSION"
+    }
+}

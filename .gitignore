@@ -8,6 +8,7 @@
 !/VERSION
 !/dub.sdl
 !/dub.selections.json
+!/installer.kdl
 !/studio.sdl
 !/assets/
 !/assets/**
