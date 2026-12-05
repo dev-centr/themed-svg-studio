@@ -13,7 +13,7 @@ the token, preset, and binding structures shared by the CLI and GUI.
 Protocol version 1 is isolated into wire-message and process-adapter modules so
 transport details do not spread through the editor. The five named operations
 are inspect, validate, transform, sanitize, and export. The released
-`@dev-centr/themed-svg` 0.2.0 JSONL executable is exercised in CI.
+`@devcentr/themed-svg` 0.2.0 JSONL executable is exercised in CI.
 
 The GUI has a buildable Windows host and a Dew software/headless path for CI.
 Its semantic editor changes preset token values and adds explicit presentation

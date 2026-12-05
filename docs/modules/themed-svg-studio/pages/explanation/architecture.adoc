@@ -17,7 +17,7 @@ The public library separates four concerns:
 * The editor model owns file lifecycle, dirty state, diagnostics, preview
   selection, and DUI snapshot history.
 * Protocol messages describe JSON/JSONL without knowing how a process starts.
-* The adapter starts `@dev-centr/themed-svg`, validates response identity and
+* The adapter starts `@devcentr/themed-svg`, validates response identity and
   version, and returns typed diagnostics.
 
 The GUI is built on DUI, which supplies application state and undo helpers over

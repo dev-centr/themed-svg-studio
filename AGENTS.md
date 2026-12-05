@@ -8,7 +8,7 @@ editing. It does not edit SVG geometry.
 * Public reusable modules live under `source/themed_svg_studio/`.
 * `protocol.d` owns protocol-v1 wire structs. `process_adapter.d` owns process
   launch and JSONL transport. Keep that boundary narrow while
-  `@dev-centr/themed-svg` evolves.
+  `@devcentr/themed-svg` evolves.
 * Use DUI as the app layer over Dew. Do not introduce Tauri, dlangui, or a
   direct Dew-only application architecture.
 * TGC stays enabled in every product configuration.

@@ -13,7 +13,7 @@ endif::[]
 
 Themed SVG Studio is a native D application for editing semantic tokens,
 presets, palette overrides, and explicit SVG selector bindings. It delegates
-structural SVG inspection and transformation to `@dev-centr/themed-svg`.
+structural SVG inspection and transformation to `@devcentr/themed-svg`.
 
 It does not edit paths, shapes, transforms, or other geometry.
 
