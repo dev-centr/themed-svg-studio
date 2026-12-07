@@ -49,11 +49,17 @@ jobs:
             os: ubuntu-24.04-arm
             compiler: ldc-latest
           - triplet: macos-arm64
-            os: macos-14
+            os: macos-15
             compiler: ldc-latest
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
+      - name: Checkout osh-shim source (Windows packaging)
+        if: runner.os == 'Windows'
+        uses: actions/checkout@v7
+        with:
+          repository: dev-centr/ibex-install-builder
+          path: ibex-install-builder
       - uses: dlang-community/setup-dlang@v2
         with:
           compiler: ${{ matrix.compiler }}
@@ -75,12 +81,14 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         env:
-          GH_TOKEN: ${{ github.token }}
+          OSH_SHIM_STUB: ${{ github.workspace }}/ibex-install-builder/osh-shim.exe
         run: |
           $have = (Get-Command iscc.exe -ErrorAction SilentlyContinue) -or `
             (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe") -or `
             (Test-Path "$env:ProgramFiles\Inno Setup 6\ISCC.exe") -or `
-            (Test-Path "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe")
+            (Test-Path "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe") -or `
+            (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 7\ISCC.exe") -or `
+            (Test-Path "$env:LOCALAPPDATA\Programs\Inno Setup 7\ISCC.exe")
           if (-not $have) { choco install innosetup -y --no-progress }
           ./packaging/windows/ensure-osh-shim.ps1
           ./packaging/windows/build-installer.ps1
