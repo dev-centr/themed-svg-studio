@@ -4,6 +4,14 @@ This timeline records user-visible changes to Themed SVG Studio.
 
 == Unreleased
 
+== 0.1.1 — 2026-12-06
+
+* Added a Windows Inno Setup installer (x64) with Start Menu shortcuts and
+  optional CLI registration through OpenShellOrg shims (no per-app PATH edit).
+* Kept the portable Windows zip layout; CI and release workflows now build and
+  publish the installer alongside platform zip artifacts, with tag/version checks
+  against `VERSION` and `dub.sdl`.
+
 == 0.1.0 — 2026-09-09
 
 * Added a native D library, CLI, and DUI-based GUI configurations with TGC,

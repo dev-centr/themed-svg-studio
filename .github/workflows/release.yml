@@ -9,7 +9,27 @@ permissions:
   contents: write
 
 jobs:
+  verify-version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Verify tag matches VERSION and dub.sdl
+        shell: bash
+        run: |
+          want="${GITHUB_REF_NAME#v}"
+          have="$(tr -d '[:space:]' < VERSION)"
+          dub="$(sed -n 's/^version "\(.*\)"/\1/p' dub.sdl | head -n1)"
+          if [ "$have" != "$want" ]; then
+            echo "::error file=VERSION::VERSION is '$have' but tag $GITHUB_REF_NAME expects '$want'."
+            exit 1
+          fi
+          if [ "$dub" != "$want" ]; then
+            echo "::error file=dub.sdl::version is '$dub' but tag $GITHUB_REF_NAME expects '$want'."
+            exit 1
+          fi
+
   build:
+    needs: verify-version
     strategy:
       fail-fast: false
       matrix:
@@ -45,21 +65,56 @@ jobs:
         run: .\themed-svg-studio-cli.exe transform --svg tests\fixtures\sample.svg --manifest tests\fixtures\sample.theme.json
       - if: runner.os != 'Windows'
         run: ./themed-svg-studio-cli transform --svg tests/fixtures/sample.svg --manifest tests/fixtures/sample.theme.json
-      - shell: pwsh
+
+      - name: Windows portable zip and Inno installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          New-Item -ItemType Directory -Force "artifact"
-          Get-ChildItem -File themed-svg-studio* | Copy-Item -Destination "artifact"
-          Copy-Item README.adoc,CHANGELOG.adoc,LICENSE,VERSION -Destination "artifact"
-          Compress-Archive -Path artifact/* -DestinationPath "themed-svg-studio-${{ matrix.triplet }}.zip"
-          (Get-FileHash "themed-svg-studio-${{ matrix.triplet }}.zip" -Algorithm SHA256).Hash.ToLower() |
-            Set-Content "themed-svg-studio-${{ matrix.triplet }}.zip.sha256"
+          $have = (Get-Command iscc.exe -ErrorAction SilentlyContinue) -or `
+            (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe") -or `
+            (Test-Path "$env:ProgramFiles\Inno Setup 6\ISCC.exe") -or `
+            (Test-Path "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe")
+          if (-not $have) { choco install innosetup -y --no-progress }
+          ./packaging/windows/ensure-osh-shim.ps1
+          ./packaging/windows/build-installer.ps1
+          $ver = (Get-Content VERSION -Raw).Trim()
+          $zip = "dist/themed-svg-studio-$ver-windows-x64.zip"
+          if (-not (Test-Path $zip)) { throw "Missing portable zip: $zip" }
+          $setup = "dist/themed-svg-studio-$ver-windows-x64-setup.exe"
+          if (-not (Test-Path $setup)) { throw "Missing installer: $setup" }
+
+      - name: Non-Windows release zip
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          ver="$(tr -d '[:space:]' < VERSION)"
+          mkdir -p artifact
+          cp themed-svg-studio* artifact/ 2>/dev/null || cp themed-svg-studio-cli artifact/
+          cp README.adoc CHANGELOG.adoc LICENSE VERSION artifact/
+          (cd artifact && zip -r "../themed-svg-studio-${{ matrix.triplet }}.zip" .)
+          sha256sum "themed-svg-studio-${{ matrix.triplet }}.zip" | awk '{print $1}' > "themed-svg-studio-${{ matrix.triplet }}.zip.sha256"
+
       - uses: actions/upload-artifact@v7
+        if: runner.os == 'Windows'
+        with:
+          name: themed-svg-studio-${{ matrix.triplet }}
+          path: |
+            dist/themed-svg-studio-*-windows-x64.zip
+            dist/themed-svg-studio-*-windows-x64.zip.sha256
+            dist/themed-svg-studio-*-windows-x64-setup.exe
+            dist/themed-svg-studio-*-windows-x64-setup.exe.sha256
+          retention-days: 14
+
+      - uses: actions/upload-artifact@v7
+        if: runner.os != 'Windows'
         with:
           name: themed-svg-studio-${{ matrix.triplet }}
           path: |
             themed-svg-studio-${{ matrix.triplet }}.zip
             themed-svg-studio-${{ matrix.triplet }}.zip.sha256
-          retention-days: 1
+          retention-days: 14
 
   publish:
     needs: build
@@ -71,5 +126,5 @@ jobs:
           merge-multiple: true
       - uses: softprops/action-gh-release@v3
         with:
-          files: artifacts/*
+          files: artifacts/**
           generate_release_notes: true

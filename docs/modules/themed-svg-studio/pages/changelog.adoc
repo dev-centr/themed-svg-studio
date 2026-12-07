@@ -11,6 +11,14 @@ Original author: {page-orig-author}. Last author: {page-last-author}. +
 Last updated: {page-last-edited}.
 endif::[]
 
+== 2026-12-06
+
+Windows Inno Setup installer (x64), portable zip preserved, CI/release
+artifact workflows updated.
+
+* Repository detail:
+  https://github.com/dev-centr/themed-svg-studio/blob/master/changelog-details/2026-12-06-windows-inno-installer.adoc[Windows Inno installer].
+
 == 2026-11-15
 
 * The README contents list now sits under the header inside the expander.

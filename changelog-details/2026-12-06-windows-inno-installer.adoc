@@ -1,0 +1,19 @@
+= 2026-12-06
+
+== Windows Inno installer and release packaging
+
+Themed SVG Studio now ships a proper Windows setup executable built with Inno
+Setup, in addition to the existing portable zip.
+
+* Install layout defaults to `{autopf}\Themed SVG Studio` with Start Menu entries
+  for the DUI GUI (`themed-svg-studio.exe`).
+* Optional setup task registers `themed-svg-studio-cli` via
+  `packaging/windows/register-osh-shim.ps1` and a bundled `osh-shim.exe`
+  dispatcher. Canonical shim directories are prioritized on the user PATH; the
+  application install folder is never appended.
+* `packaging/windows/build-installer.ps1` stages through
+  `package-portable.ps1`, then invokes `ISCC` on
+  `packaging/windows/themed-svg-studio.iss`.
+* GitHub Actions `ci.yml` adds a Windows packaging job; `release.yml` verifies
+  the `vX.Y.Z` tag against `VERSION` and `dub.sdl`, then publishes installer and
+  zip artifacts per platform.

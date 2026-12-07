@@ -3,7 +3,7 @@ description "Native semantic SVG theme, token, and binding editor"
 authors "Dev-Centr contributors"
 copyright "Copyright © 2026 Dev-Centr contributors"
 license "MIT"
-version "0.1.0"
+version "0.1.1"
 homepage "https://docs.devcentr.org/themed-svg-studio/"
 
 dependency "dui" version="~>0.1.4"
