@@ -42,40 +42,5 @@ jobs:
       - if: runner.os != 'Windows'
         run: ./themed-svg-studio-cli transform --svg tests/fixtures/sample.svg --manifest tests/fixtures/sample.theme.json
 
-  windows-package:
-    runs-on: windows-latest
-    needs: test
-    if: github.event_name == 'push' || github.event_name == 'pull_request'
-    steps:
-      - uses: actions/checkout@v7
-      - uses: dlang-community/setup-dlang@v2
-        with:
-          compiler: ldc-latest
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "24"
-      - run: npm install --global @devcentr/themed-svg@0.2.1
-      - run: dub build -c cli --build=release
-      - run: dub build -c gui --build=release
-      - name: Build portable zip and Inno installer
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          $have = (Get-Command iscc.exe -ErrorAction SilentlyContinue) -or `
-            (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe") -or `
-            (Test-Path "$env:ProgramFiles\Inno Setup 6\ISCC.exe") -or `
-            (Test-Path "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe")
-          if (-not $have) { choco install innosetup -y --no-progress }
-          ./packaging/windows/ensure-osh-shim.ps1
-          ./packaging/windows/build-installer.ps1
-      - uses: actions/upload-artifact@v7
-        with:
-          name: themed-svg-studio-windows-installer-ci
-          path: |
-            dist/themed-svg-studio-*-windows-x64.zip
-            dist/themed-svg-studio-*-windows-x64.zip.sha256
-            dist/themed-svg-studio-*-windows-x64-setup.exe
-            dist/themed-svg-studio-*-windows-x64-setup.exe.sha256
-          retention-days: 7
-          if-no-files-found: error
+  # Installer packaging lives on release.yml (tags / workflow_dispatch only).
+  # Routine CI stays artifact-free per general/ci-artifact-retention.md.
