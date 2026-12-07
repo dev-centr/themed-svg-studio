@@ -1,10 +1,10 @@
 installer {
     name "themed-svg-studio"
-    version "0.1.0"
+    version "0.1.1"
     id "org.devcentr.themed-svg-studio"
     publisher "DevCentr"
     description "Themed SVG Studio GUI and CLI"
-    plugin "portable-zip"
+    plugin "inno"
     exe "themed-svg-studio-cli.exe"
     add-to-path true
     path-mode "shim"

@@ -1,9 +1,10 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [ValidateSet("debug", "release")]
     [string]$Build = "release",
     [string]$OutputDirectory = "dist",
-    [string]$StubExe = ""
+    [string]$StubExe = "",
+    [switch]$SkipBuild
 )
 
 $ErrorActionPreference = "Stop"
@@ -11,10 +12,17 @@ $root = Resolve-Path (Join-Path $PSScriptRoot "..\..")
 Push-Location $root
 try {
     $version = (Get-Content VERSION -Raw).Trim()
-    dub build -c cli --build=$Build
-    if ($LASTEXITCODE -ne 0) { throw "CLI build failed." }
-    dub build -c gui --build=$Build
-    if ($LASTEXITCODE -ne 0) { throw "GUI build failed." }
+    if (-not $SkipBuild) {
+        dub build -c cli --build=$Build
+        if ($LASTEXITCODE -ne 0) { throw "CLI build failed." }
+        dub build -c gui --build=$Build
+        if ($LASTEXITCODE -ne 0) { throw "GUI build failed." }
+    }
+    foreach ($bin in @('themed-svg-studio-cli.exe', 'themed-svg-studio.exe')) {
+        if (-not (Test-Path -LiteralPath (Join-Path $root $bin))) {
+            throw "Missing $bin — run without -SkipBuild or build first."
+        }
+    }
 
     $stage = Join-Path $OutputDirectory "themed-svg-studio-$version-windows-x64"
     Remove-Item $stage -Recurse -Force -ErrorAction SilentlyContinue
