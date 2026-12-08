@@ -1,7 +1,9 @@
 module themed_svg_studio.gui_main;
 
+import app_essentials;
 import tgc.gcobj;
 import dui;
+import dui.updates_diagnostics;
 import std.conv : to;
 import std.format : format;
 import std.path : buildPath, dirName;
@@ -19,6 +21,119 @@ private struct StudioShell
     State!string bindingSelector;
     State!string bindingToken;
     State!string bindingAttribute;
+    State!bool updAutoCheck;
+    State!bool updVerboseLogs;
+    State!string updFeedback;
+    bool showUpdatesSettings;
+    AppEssentials essentials;
+
+    void ensureEssentials() @trusted
+    {
+        if (essentials !is null)
+            return;
+        BuildInfo info;
+        info.appId = "themed-svg-studio";
+        info.appName = productName;
+        info.appVersion = productVersion;
+        info.buildId = buildId;
+        info.toolkit = "D + dui / tgc";
+        info.repoSlug = "dev-centr/themed-svg-studio";
+        info.wingetId = "DevCentr.ThemedSvgStudio";
+        info.issuesUrl = "https://github.com/dev-centr/themed-svg-studio/issues";
+        essentials = new AppEssentials(info, false);
+        auto shellPtr = &this;
+        essentials.daemonStatusProvider = () @trusted {
+            return shellPtr.model.hasDocument ? "document-open" : "idle";
+        };
+        essentials.onRequestQuit = () @trusted {
+            version (Windows)
+            {
+                version (ThemedSvgStudioHeadless)
+                {
+                }
+                else
+                {
+                    import core.sys.windows.windows : PostQuitMessage;
+                    PostQuitMessage(0);
+                }
+            }
+        };
+    }
+
+    Widget updatesSettingsView() @trusted
+    {
+        ensureEssentials();
+        auto snap = essentials.snapshot();
+        if (snap.autoCheckEnabled != updAutoCheck.value)
+            essentials.setAutoCheck(updAutoCheck.value);
+        if (snap.verboseLogging != updVerboseLogs.value)
+            essentials.setVerboseLogging(updVerboseLogs.value);
+
+        UpdatesDiagnosticsModel m;
+        m.appName = snap.appName;
+        m.currentVersion = snap.currentVersion;
+        m.buildId = snap.buildId;
+        m.installChannel = snap.installChannel;
+        m.updatePolicy = snap.updatePolicy;
+        m.updateStatus = snap.updateStatus;
+        m.statusMessage = snap.statusMessage;
+        m.latestVersion = snap.latestVersion;
+        m.managedCommand = snap.managedCommand;
+        m.releaseNotesUrl = snap.releaseNotesUrl;
+        m.canApply = snap.canApply;
+        m.busy = snap.busy;
+        m.osVersion = snap.osVersion;
+        m.toolkit = snap.toolkit;
+        m.daemonStatus = snap.daemonStatus;
+        m.configDir = snap.configDir;
+        m.dataDir = snap.dataDir;
+        m.executablePath = snap.executablePath;
+        m.logFilePath = snap.logFilePath;
+        m.logsDir = snap.logsDir;
+        m.feedbackMessage = updFeedback.value;
+
+        auto shellPtr = &this;
+        UpdatesDiagnosticsActions acts;
+        acts.onCheckForUpdates = () @trusted {
+            auto s = shellPtr.essentials.checkForUpdates();
+            shellPtr.status = s.statusMessage;
+        };
+        acts.onInstallUpdate = () @trusted {
+            shellPtr.essentials.installUpdate();
+        };
+        acts.onOpenReleaseNotes = () @trusted {
+            import std.process : browse;
+            auto s = shellPtr.essentials.snapshot();
+            if (s.releaseNotesUrl.length)
+                browse(s.releaseNotesUrl);
+        };
+        acts.onCopyDebugInfo = () @trusted {
+            const ok = shellPtr.essentials.copyDebugInfo();
+            shellPtr.updFeedback = ok ? "Copied redacted debug information." : "Clipboard copy unavailable.";
+        };
+        acts.onExportDebugDump = () @trusted {
+            auto p = shellPtr.essentials.exportDebugDumpFile();
+            shellPtr.updFeedback = "Exported debug dump to " ~ p;
+        };
+        acts.onOpenLogFile = () @trusted { shellPtr.essentials.openLogFile(); };
+        acts.onOpenLogsFolder = () @trusted { shellPtr.essentials.openLogsFolder(); };
+        acts.onSendFeedback = () @trusted {
+            import std.process : browse;
+            browse("https://github.com/dev-centr/themed-svg-studio/issues");
+        };
+
+        return VStack(
+            HStack(
+                Text("Settings — Updates & Diagnostics").fontSize(18).bold(),
+                Spacer(),
+                Button("Back to Studio").onClick(() @trusted {
+                    shellPtr.showUpdatesSettings = false;
+                    shellPtr.status = "Returned to Studio.";
+                })
+            ).spacing(8).width(Length.percent(100)),
+            UpdatesDiagnosticsSection(m, acts, updAutoCheck, updVerboseLogs)
+        ).spacing(12).padding(16);
+    }
 
     void initialize(uint width, uint height)
     {
@@ -34,6 +149,9 @@ private struct StudioShell
         bindingSelector = State!string("#element");
         bindingToken = State!string(editToken.value);
         bindingAttribute = State!string("fill");
+        updAutoCheck = State!bool(true);
+        updVerboseLogs = State!bool(false);
+        updFeedback = State!string("");
         app.bind(status);
         app.bind(editPreset);
         app.bind(editToken);
@@ -41,7 +159,13 @@ private struct StudioShell
         app.bind(bindingSelector);
         app.bind(bindingToken);
         app.bind(bindingAttribute);
+        app.bind(updAutoCheck);
+        app.bind(updVerboseLogs);
+        app.bind(updFeedback);
+        ensureEssentials();
         app.init((ref UiBuilder ui) @trusted {
+            if (showUpdatesSettings)
+                return updatesSettingsView();
             return VStack(HStack(Text(productName).fontSize(22).bold(),
                 Button("Open").onClick(() @trusted {
                     status = "Pass SVG and manifest paths when launching v0.1.0.";
@@ -53,6 +177,10 @@ private struct StudioShell
                 }), Button("Redo").onClick(() @trusted {
                     if (model.redo)
                         status = "Redid edit.";
+                }), Spacer(),
+                Button("Settings — Updates & Diagnostics").onClick(() @trusted {
+                    showUpdatesSettings = true;
+                    status = "Opened Settings — Updates & Diagnostics.";
                 })).spacing(8), HStack(editorControls, inspector("Tokens", tokenSummary),
                 inspector("Presets", presetSummary), inspector("Bindings", bindingSummary),
                 VStack(Text("Preview")
@@ -69,13 +197,11 @@ private struct StudioShell
                 }), Button("Host").onClick(() @trusted {
                     choosePreview(PreviewMode.host);
                 })).spacing(4), Text(previewSummary)).spacing(6).padding(12)).spacing(12),
-                HStack(Button("About").onClick(() @trusted { status = aboutText; }),
-                Button("Help").onClick(() @trusted { status = helpText; }),
-                Button("Debug dump").onClick(() @trusted {
-                    status = debugDump(model.svgPath);
-                }), Button("Update status").onClick(() @trusted {
-                    status = updateStatus;
-                })).spacing(8), Text(status.value).fontSize(12)).spacing(12).padding(16);
+                HStack(Button("Settings — Updates").onClick(() @trusted {
+                    showUpdatesSettings = true;
+                    status = "Opened Settings — Updates & Diagnostics.";
+                }),
+                Button("Help").onClick(() @trusted { status = helpText; })).spacing(8), Text(status.value).fontSize(12)).spacing(12).padding(16);
         }, new SoftwareBackend(width, height));
         app.resize(width, height);
         app.frame();

@@ -133,10 +133,25 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: dev-centr/app-essentials
+          path: app-essentials
       - uses: actions/download-artifact@v8
         with:
           path: artifacts
           merge-multiple: true
+      - name: Emit update feed manifest and checksums
+        shell: bash
+        run: |
+          ver="$(echo '${{ github.ref_name }}' | sed 's/^v//')"
+          [ -n "$ver" ] || ver="$(tr -d '[:space:]' < VERSION 2>/dev/null || echo 0.1.1)"
+          node app-essentials/scripts/emit-update-feed.mjs \
+            --app-id themed-svg-studio \
+            --version "$ver" \
+            --repo dev-centr/themed-svg-studio \
+            --artifacts-dir artifacts \
+            --out-dir artifacts
       - uses: softprops/action-gh-release@v3
         with:
           files: artifacts/**
