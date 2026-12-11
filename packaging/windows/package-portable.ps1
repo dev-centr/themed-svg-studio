@@ -1,4 +1,4 @@
-﻿[CmdletBinding()]
+[CmdletBinding()]
 param(
     [ValidateSet("debug", "release")]
     [string]$Build = "release",
@@ -29,7 +29,7 @@ try {
     New-Item $stage -ItemType Directory -Force | Out-Null
     Copy-Item themed-svg-studio.exe,themed-svg-studio-cli.exe,README.adoc,CHANGELOG.adoc,LICENSE,VERSION $stage
 
-    # Bundle OpenShellOrg CLI Shims (SH-n) registration helpers so users can expose the CLI without bloating PATH.
+    # Bundle FreeCLI CLI Shims (SH-n) registration helpers so users can expose the CLI without bloating PATH.
     $regSrc = Join-Path $PSScriptRoot "register-osh-shim.ps1"
     if (Test-Path -LiteralPath $regSrc) {
         Copy-Item -LiteralPath $regSrc -Destination (Join-Path $stage "register-osh-shim.ps1") -Force
@@ -46,14 +46,14 @@ try {
     }
 
     $installShim = @(
-        '# Register themed-svg-studio-cli via OpenShellOrg CLI Shims (SH-n)',
+        '# Register themed-svg-studio-cli via FreeCLI CLI Shims (SH-n)',
         '$ErrorActionPreference = "Stop"',
         "& (Join-Path `$PSScriptRoot 'register-osh-shim.ps1') -Action Register -Command 'themed-svg-studio-cli' -TargetExe (Join-Path `$PSScriptRoot 'themed-svg-studio-cli.exe') -StubExe (Join-Path `$PSScriptRoot 'osh-shim.exe') -Owner 'themed-svg-studio' -Package 'org.devcentr.themed-svg-studio' -PackageVersion '$version' -Scope User"
     ) -join "`n"
     [System.IO.File]::WriteAllText((Join-Path $stage "install-shim.ps1"), $installShim + "`n", [System.Text.UTF8Encoding]::new($false))
 
     $uninstallShim = @(
-        '# Unregister themed-svg-studio-cli via OpenShellOrg CLI Shims (SH-n)',
+        '# Unregister themed-svg-studio-cli via FreeCLI CLI Shims (SH-n)',
         '$ErrorActionPreference = "Stop"',
         "& (Join-Path `$PSScriptRoot 'register-osh-shim.ps1') -Action Unregister -Command 'themed-svg-studio-cli' -Owner 'themed-svg-studio' -Scope User"
     ) -join "`n"

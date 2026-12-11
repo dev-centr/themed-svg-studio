@@ -49,7 +49,7 @@ Source: "{#SourceDir}\README.adoc"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceDir}\CHANGELOG.adoc"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceDir}\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceDir}\VERSION"; DestDir: "{app}"; Flags: ignoreversion
-; OpenShellOrg CLI Shims (SH-n): canonical shim dir, not per-app PATH
+; FreeCLI CLI Shims (SH-n): canonical shim dir, not per-app PATH
 Source: "{#SourceDir}\osh-shim.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceDir}\register-osh-shim.ps1"; DestDir: "{app}"; Flags: ignoreversion
 
