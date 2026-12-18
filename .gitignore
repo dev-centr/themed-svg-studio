@@ -16,8 +16,6 @@
 !/.devcentr/**
 !/.github/
 !/.github/**
-!/changelog-details/
-!/changelog-details/**
 !/docs/
 !/docs/**
 !/packaging/

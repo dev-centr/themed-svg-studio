@@ -103,8 +103,7 @@ a second project Pages site.
 
 == Changelog
 
-See link:CHANGELOG.adoc[CHANGELOG.adoc] for the release timeline and linked
-detail records.
+See the published changelog at https://docs.devcentr.org/tools/themed-svg-studio/changelog/ (source: link:docs/modules/themed-svg-studio/pages/changelog.adoc[changelog.adoc]).
 
 == License
 

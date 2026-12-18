@@ -1,4 +1,6 @@
 = 2026-12-06
+:hide-page:
+:navtree-parent: changelog.adoc
 
 == Windows Inno installer and release packaging
 

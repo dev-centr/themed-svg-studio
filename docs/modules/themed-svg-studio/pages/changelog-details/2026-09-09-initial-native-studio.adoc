@@ -1,9 +1,13 @@
-= Initial native semantic SVG studio
+= 2026-09-09
+:hide-page:
+:navtree-parent: changelog.adoc
 :page-audience: SVG tooling users and D integrators
 :page-usage-context: release detail
 :page-orig-author: Auto on behalf of Ryan Johnson
 :page-last-author: Auto on behalf of Ryan Johnson
 :page-last-edited: 2026-09-09
+
+== Initial native semantic SVG studio
 
 The first release establishes a native D workspace for editing semantic SVG
 manifests without changing paths or geometry. The reusable model owns document

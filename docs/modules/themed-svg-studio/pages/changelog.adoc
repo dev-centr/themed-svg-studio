@@ -1,9 +1,11 @@
 = Changelog
+:changelog-scope: component
+:toclevels: 3
 :page-audience: Themed SVG Studio users
 :page-usage-context: release history
 :page-orig-author: Auto on behalf of Ryan Johnson
-:page-last-author: Grok 4.7 on behalf of Ryan Johnson
-:page-last-edited: 2026-11-15
+:page-last-author: Ryan Johnson
+:page-last-edited: 2026-12-18
 
 ifndef::page-context-active[]
 Audience: {page-audience}. Usage: {page-usage-context}. +
@@ -11,24 +13,38 @@ Original author: {page-orig-author}. Last author: {page-last-author}. +
 Last updated: {page-last-edited}.
 endif::[]
 
+This timeline records user-visible changes to Themed SVG Studio.
+
+== 2026-12-18
+
+=== Standardized Updates & Diagnostics settings (0.1.2)
+
+* Integrated `app-essentials` and `dui.updates_diagnostics` into a standardized **Updates & Diagnostics** Settings panel (verified GitHub Release updates, rotating diagnostics logs, redacted debug info copy/dump export, and external log openers) plus `latest.json` release feed emission.
+* Updated `dui` to `0.1.15` (`01f59bd`) and `dew` to `0.1.16`.
+
 == 2026-12-06
 
-Windows Inno Setup installer (x64), portable zip preserved, CI/release
-artifact workflows updated.
+=== Windows Inno installer and release packaging (0.1.1)
 
-* Repository detail:
-  https://github.com/dev-centr/themed-svg-studio/blob/master/changelog-details/2026-12-06-windows-inno-installer.adoc[Windows Inno installer].
+* Added a Windows Inno Setup installer (x64) with Start Menu shortcuts and optional CLI registration through OpenShellOrg shims (no per-app PATH edit).
+* Kept the portable Windows zip layout; CI and release workflows now build and publish the installer alongside platform zip artifacts, with tag/version checks against `VERSION` and `dub.sdl`.
+* Detail: xref:changelog-details/2026-12-06-windows-inno-installer.adoc[Windows Inno installer and release packaging].
 
 == 2026-11-15
+
+=== README contents list
 
 * The README contents list now sits under the header inside the expander.
 * Detail: xref:changelog-details/2026-11-15 - readme-contents-list.adoc[README contents list].
 
 == 2026-09-09
 
-Version 0.1.0 established the native semantic SVG editor, reusable D library,
-CLI, DUI/Dew GUI configurations, TGC runtime selection, protocol boundary,
-tests, and delivery documentation.
+=== Initial native semantic SVG studio (0.1.0)
 
-See the repository
-https://github.com/dev-centr/themed-svg-studio/blob/master/changelog-details/2026-09-09-initial-native-studio.adoc[release detail].
+* Added a native D library, CLI, and DUI-based GUI configurations with TGC, using the released DUI 0.1.4 and Dew 0.1.7 dependency chain.
+* Added semantic token, preset, palette, binding, diagnostics, dirty-state, open/save/export, and DUI undo/redo models, plus editable token-value and presentation-binding controls.
+* Added the isolated protocol-v1 JSON/JSONL message and process boundary for inspect, validate, transform, sanitize, and export operations, verified against `@devcentr/themed-svg` 0.2.0.
+* Added source, fixed, light, dark, standalone-adaptive, and host preview modes.
+* Added About, Help, redacted debug dump, and honest update-status surfaces.
+* Added CI, release artifact workflows, a Windows portable package script, and Antora documentation.
+* Detail: xref:changelog-details/2026-09-09-initial-native-studio.adoc[Initial native semantic SVG studio].
