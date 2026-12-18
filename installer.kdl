@@ -1,6 +1,6 @@
 installer {
     name "themed-svg-studio"
-    version "0.1.1"
+    version "0.1.2"
     id "org.devcentr.themed-svg-studio"
     publisher "DevCentr"
     description "Themed SVG Studio GUI and CLI"
