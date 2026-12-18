@@ -9,7 +9,7 @@
 !/dub.sdl
 !/dub.selections.json
 !/installer.kdl
-!/studio.sdl
+!/studio.kdl
 !/assets/
 !/assets/**
 !/.devcentr/
@@ -39,6 +39,6 @@
 **/*.ilk
 **/*.log
 **/*.tmp
-**/*.user.sdl
+**/*.user.kdl
 !/.editorconfig
 !/.gitattributes

@@ -1,24 +1,21 @@
 application {
     name "Themed SVG Studio"
     version "0.1.0"
-    channel "development"
+    channel development
     protocolVersion 1
 }
-
 bridge {
-    executable "themed-svg-stdio"
-    transport "jsonl"
+    executable themed-svg-stdio
+    transport jsonl
     timeoutMilliseconds 15000
 }
-
 editor {
-    autosave false
+    autosave #false
     undoLimit 64
-    previewMode "host"
+    previewMode host
 }
-
 updates {
-    provider "manual"
-    status "not-configured"
+    provider manual
+    status not-configured
     releasesUrl "https://github.com/dev-centr/themed-svg-studio/releases"
 }

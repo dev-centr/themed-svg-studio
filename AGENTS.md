@@ -12,7 +12,7 @@ editing. It does not edit SVG geometry.
 * Use DUI as the app layer over Dew. Do not introduce Tauri, dlangui, or a
   direct Dew-only application architecture.
 * TGC stays enabled in every product configuration.
-* `studio.sdl` is user/application configuration. Do not replace it with JSON.
+* `studio.kdl` is user/application configuration. Do not replace it with JSON.
 * Do not edit `assets/` or icons; product design owns those files.
 
 == Verification
